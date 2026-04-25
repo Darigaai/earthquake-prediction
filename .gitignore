@@ -1,0 +1,29 @@
+# macOS system files
+.DS_Store
+__MACOSX/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Jupyter / IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Auto-generated Orange export files
+outputs/orange_ALL_experiments.csv
+outputs/orange_Exp*.csv
+
+# Optional: temporary files
+*.tmp
+*.bak
