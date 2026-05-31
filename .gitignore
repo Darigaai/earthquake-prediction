@@ -23,7 +23,10 @@ env/
 # Auto-generated Orange export files
 outputs/orange_ALL_experiments.csv
 outputs/orange_Exp*.csv
+outputs/tables/
+outputs/forecasts/
 
 # Optional: temporary files
 *.tmp
 *.bak
+

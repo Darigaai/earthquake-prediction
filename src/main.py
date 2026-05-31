@@ -50,6 +50,7 @@ from preprocessing import add_date_column, basic_event_report, clean_events, fil
 from target_building import build_binary_target
 
 
+
 def ensure_directories():
     for path in [
         RAW_DIR,
@@ -182,8 +183,6 @@ def save_orange_exports(feature_df: pd.DataFrame, events_df: pd.DataFrame, featu
             horizon_days=exp_params["horizon_days"],
         )
 
-        # Убираем последние horizon_days строк,
-        # чтобы future window был честный
         df_exp = df_exp.iloc[:-exp_params["horizon_days"]].copy()
 
         # Добавим текстовое имя эксперимента
@@ -304,27 +303,34 @@ def main():
     importance_df = get_feature_importance(best_global["model"], best_global["feature_cols"])
     importance_df.to_csv(FEATURE_IMPORTANCE_PATH, index=False)
 
-    print("=== STEP 6. Build simple forecast table ===")
     # Honest note:
     # this is a simple demonstration forecast based on the last available feature state.
     # It is useful for diploma demonstration, but not a strict iterative future simulation.
 
-    future_dates = pd.date_range(start=FORECAST_START, end=FORECAST_END, freq="D")
-    last_row = feature_df.iloc[[-1]].copy()
+    print("=== STEP 6. Build 3-month rolling forecast table ===")
 
-    future_feature_df = pd.concat([last_row] * len(future_dates), ignore_index=True)
-    future_feature_df["date"] = future_dates
+    last_event_date = events_df["date"].max().normalize()
+
+    forecast_start = last_event_date + pd.Timedelta(days=1)
+    forecast_end = forecast_start + pd.DateOffset(months=3) - pd.Timedelta(days=1)
 
     forecast_df = make_forecast_table(
         model=best_global["model"],
-        feature_df=future_feature_df,
+        events_df=events_df,
+        start_date=forecast_start,
+        end_date=forecast_end,
         feature_cols=best_global["feature_cols"],
-        threshold=best_global["metrics"]["threshold"],
         experiment_name=best_global["experiment_name"],
         target_mag=best_global["params"]["target_mag"],
         horizon_days=best_global["params"]["horizon_days"],
     )
+
     forecast_df.to_csv(FORECAST_PATH, index=False)
+
+    print("Forecast period:", forecast_start.date(), "to", forecast_end.date())
+    print("Forecast saved:", FORECAST_PATH)
+    print("Risk level counts:")
+    print(forecast_df["risk_level"].value_counts())
 
     print("=== DONE ===")
     print("Saved:")
